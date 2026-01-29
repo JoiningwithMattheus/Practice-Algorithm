@@ -1,0 +1,2 @@
+#include<iostream> 
+using namespace std;int n,m;unsigned long C[2048],D[2048],N,v;void f(int p,int s,int t){if(p==n){D[t]+=v;return;}if(s&(1<<p))f(p+1,s,t);else{f(p+1,s,t|(1<<p));if(p+1<n&&! (s&(1<<(p+1))))f(p+2,s,t);}}int main(){int T,a,b,i,s;cin>>T;while(T--){cin>>a>>b;n=a<b?a:b;m=a<b?b:a;N=1LL<n;for(s=0;s<N;s++)C[s]=0;C[0]=1;for(i=0;i<m;i++){for(s=0;s<N;s++)if(C[s]){v=C[s];f(0,s,0);}for(s=0;s<N;s++){C[s]=D[s];D[s]=0;}}cout<<C[0]<<"\n";}}

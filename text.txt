@@ -1,0 +1,47 @@
+int main()
+{
+    std::vector<int> prices;
+    int temp;
+    char c;
+
+    while (std::cin >> temp)
+    {
+        prices.push_back(temp);
+        if (std::cin.peek() == '\n')
+            break;
+        std::cin >> c;
+    }
+
+    int sum = 0;
+    std::vector<int> result;
+    size_t s = prices.size();
+    for (size_t n = 0; n < s; n++)
+    {
+        sum += prices[n];
+        result.push_back(prices[n]);
+        if (sum == 2025)
+            break;
+        for (size_t i = n + 1; i < s; i++)
+        {
+            sum += prices[i];
+            result.push_back(prices[i]);
+            if (sum == 2025)
+                break;
+            for (size_t j = i+1; j < s; j++)
+            {
+                if (j >= s) continue;
+                sum += prices[j];
+                result.push_back(prices[j]);
+                if (sum == 2025)
+                    break;
+                sum -= prices[j];
+                result.pop_back();
+            }
+            sum -= prices[i];
+            result.pop_back();
+        }
+        sum -= prices[n];
+        result.pop_back();
+    }
+    std::cout << result[0] << ", " << result[1] << ", " << result[2];
+}

@@ -1,0 +1,42 @@
+{
+  "configurations": [
+    {
+      "name": "Linux",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/../../../../../../include/c++/14",
+        "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/../../../../../../include/c++/14/x86_64-pc-linux-gnu",
+        "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/../../../../../../include/c++/14/backward",
+        "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/include",
+        "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/include-fixed/x86_64-linux-gnu",
+        "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/include-fixed",
+        "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/../../../../include",
+        "/home/linuxbrew/.linuxbrew/include",
+        "/usr/include/x86_64-linux-gnu",
+        "/usr/include"
+      ],
+      "defines": [],
+      "cStandard": "gnu23",
+      "compilerPath": "/home/linuxbrew/.linuxbrew/bin/g++-14",
+      "intelliSenseMode": "linux-gcc-x64",
+      "cppStandard": "c++23",
+      "browse": {
+        "path": [
+          "${workspaceFolder}/**",
+          "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/../../../../../../include/c++/14",
+          "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/../../../../../../include/c++/14/x86_64-pc-linux-gnu",
+          "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/../../../../../../include/c++/14/backward",
+          "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/include",
+          "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/include-fixed/x86_64-linux-gnu",
+          "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/x86_64-pc-linux-gnu/14/include-fixed",
+          "/home/linuxbrew/.linuxbrew/Cellar/gcc@14/14.3.0/lib/gcc/14/gcc/../../../../include",
+          "/home/linuxbrew/.linuxbrew/include",
+          "/usr/include/x86_64-linux-gnu",
+          "/usr/include"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      }
+    }
+  ],
+  "version": 4
+}
