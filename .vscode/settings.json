@@ -1,13 +1,14 @@
 {
-    "cmake.sourceDirectory": "/mnt/e/Practice",
-    "files.associations": {
-        "iostream": "cpp",
-        "array": "cpp",
-        "deque": "cpp",
-        "list": "cpp",
-        "vector": "cpp",
-        "string_view": "cpp",
-        "span": "cpp",
-        "ranges": "cpp"
-    }
+  "cmake.sourceDirectory": "/mnt/e/Practice",
+  "files.associations": {
+    "iostream": "cpp",
+    "array": "cpp",
+    "deque": "cpp",
+    "list": "cpp",
+    "vector": "cpp",
+    "string_view": "cpp",
+    "span": "cpp",
+    "ranges": "cpp"
+  },
+  "python.REPL.enableREPLSmartSend": false
 }

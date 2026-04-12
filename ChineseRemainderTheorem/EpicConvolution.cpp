@@ -11,7 +11,7 @@ void fft(vector<cd> &a, bool invert)
     int n = a.size();
     static vector<int> rev;
     static vector<cd> roots{{0, 0}, {1, 0}};
-    if (rev.size() != n)
+    if (rev.size() != (size_t)n)
     {
         int k = __builtin_ctz(n);
         rev.assign(n, 0);
@@ -80,10 +80,9 @@ vector<long long> convolution1d(const vector<long long> &a, const vector<long lo
     {
         fa[i] = cd((ld)a[i], 0);
     }
-    for (int i = 0; i < (int)b.size(); i++)
-    {
-        fa[i] *= 0;
-    }
+
+    for (size_t i = 0; i < b.size(); ++i)
+        fa[i] *= 0; // ensure capacity
 
     vector<cd> fb(n);
     for (int i = 0; i < (int)b.size(); i++)
@@ -171,12 +170,12 @@ int find_primitive_root(int p)
 
     for (int g = 2; g <= phi; g++)
     {
-        bool ok = false;
+        bool ok = true;
         for (int f : factors)
         {
             if (modpow(g, phi / f, p) == 1)
             {
-                ok = true;
+                ok = false;
                 break;
             }
         }
@@ -283,7 +282,7 @@ struct fft2d
             fft(col, true);
             for (int r = 0; r < S1; r++)
             {
-                FA[idx(r, c)] = row[r];
+                FA[idx(r, c)] = col[r];
             }
         }
 
@@ -291,12 +290,12 @@ struct fft2d
         {
             for (int c = 0; c < S2; c++)
             {
-                row[r] = FA[idx(r, c)];
+                row[c] = FA[idx(r, c)];
             }
-            fft(col, true);
+            fft(row, true);
             for (int c = 0; c < S2; c++)
             {
-                FA[idx(r, c)] = row[r];
+                FA[idx(r, c)] = row[c];
             }
         }
 
@@ -307,8 +306,8 @@ struct fft2d
         {
             for (int c = 0; c < C; c++)
             {
-                cd val = FA[idx(r, c)];
-                res[r * C + c] = (long long)llround(val.real());
+                ld val = FA[idx(r, c)].real();
+                res[r * C + c] = (long long)llround(val);
             }
         }
         return res;
@@ -368,20 +367,16 @@ int main()
         }
     }
 
-    long long K = 1 % PHI;
-    int K2 = K % 2;
-    int Kp1 = K, Kp2 = K;
-
     vector<long long> A_total(n1 * n2, 0), A_odd(n1 * n2, 0), B_total(n1 * n2, 0), B_odd(n1 * n2, 0);
 
     vector<char> good_i(n, 0), good_j(m, 0);
-    vector<int> r491_i(n), r499_i(n), r2_i(n);
-    vector<int> s491_j(n), s499_j(n), s2_j(n);
+    vector<long long> r491_i(n), r499_i(n), r2_i(n);
+    vector<long long> s491_j(m), s499_j(m), s2_j(m);
 
     for (int i = 0; i < n; i++)
     {
-        int r1 = i * i % p1;
-        int r2 = i * i % p2;
+        long long r1 = 1LL * i * i % p1;
+        long long r2 = 1LL * i * i % p2;
         r2_i[i] = i & 1;
         r491_i[i] = r1;
         r499_i[i] = r2;
@@ -406,8 +401,8 @@ int main()
 
     for (int j = 0; j < m; j++)
     {
-        int s1 = j * j % p1 * j % p1;
-        int s2 = j * j % p2 * j % p2;
+        long long s1 = (((1LL * j * j) % p1) * j) % p1;
+        long long s2 = (((1LL * j * j) % p2) * j) % p2;
         s2_j[j] = j & 1;
         s491_j[j] = s1;
         s499_j[j] = s2;
@@ -443,7 +438,7 @@ int main()
             int rr = r % n1;
             int cc = c % n2;
             conv_total[rr * n2 + cc] += conv_total_lin[r * C + c];
-            conv_odd[rr * n2 + cc] += conv_odd[r * C + c];
+            conv_odd[rr * n2 + cc] += conv_odd_lin[r * C + c];
         }
     }
 
@@ -455,12 +450,6 @@ int main()
     long long inv499 = modinv(m499 % p2, p2);
 
     long long ans = 0;
-    auto add_mod = [&](long long v)
-    {
-        ans += v;
-        if (ans >= (1LL << 62))
-            ans %= MOD;
-    };
 
     for (int s1 = 0; s1 < n1; s1++)
     {
@@ -474,21 +463,18 @@ int main()
             long long even_pairs = tot - odd;
             long long odd_pairs = odd;
 
-            int val491 = powg1[s1];
-            int val499 = powg2[s2];
-
-            int e491 = 1LL * Kp1 * val491 % p1;
-            int e499 = 1LL * Kp2 * val499 % p2;
+            int val491 = powg1[s1] % p1;
+            int val499 = powg2[s2] % p2;
 
             if (even_pairs)
             {
-                long long E = (e491 * m491 % PHI * inv491 % PHI + e499 * m499 % PHI * inv499) % PHI;
-                add_mod(1LL * (even_pairs % MOD) * powC[(int)E] % MOD);
+                long long E = (val491 * m491 % PHI * inv491 % PHI + val499 * m499 % PHI * inv499) % PHI;
+                ans = (ans + 1LL * (even_pairs % MOD) * powC[(int)E] % MOD) % MOD;
             }
             if (odd_pairs)
             {
-                int t2 = ((K2 == 1) ? 1 : 0);
-                long long E = (t2 * m2 % PHI * inv2 + e491 * m491 % PHI * inv491 % PHI + e499 * m499 % PHI * inv499) % PHI;
+                long long E = (m2 % PHI * inv2 + val491 * m491 % PHI * inv491 % PHI + val499 * m499 % PHI * inv499) % PHI;
+                ans = (ans + 1LL * (odd_pairs % MOD) * powC[(int)E] % MOD) % MOD;
             }
         }
     }
@@ -509,7 +495,28 @@ int main()
             for (int jj : notgood_j)
             {
                 long long coef = 1LL * a[i] * b[jj] % MOD;
+                long long e2 = (1LL * (i & 1) * (jj & 1) % 2) % 2;
+                long long e491 = (1LL * r491_i[i] % p1) * s491_j[jj] % p1;
+                long long e499 = (1LL * r499_i[i] % p2) * s499_j[jj] % p2;
+                long long E = (e2 * m2 % PHI * inv2 + e491 * m491 % PHI * inv491 % PHI + e499 * m499 % PHI * inv499 % PHI) % PHI;
+                ans += coef * powC[E] % MOD;
+                ans %= MOD;
+            }
+        }
+        else
+        {
+            for (int jj = 0; jj < m; jj++)
+            {
+                long long coef = 1LL * a[i] * b[jj] % MOD;
+                long long e2 = (1LL * (i & 1) * (jj & 1) % 2) % 2;
+                long long e491 = (1LL * r491_i[i] % p1) * s491_j[jj] % p1;
+                long long e499 = (1LL * r499_i[i] % p2) * s499_j[jj] % p2;
+                long long E = (e2 * m2 % PHI * inv2 + e491 * m491 % PHI * inv491 % PHI + e499 * m499 % PHI * inv499 % PHI) % PHI;
+                ans = (ans + coef * powC[E] % MOD) % MOD;
             }
         }
     }
+
+    ans %= MOD;
+    cout << ans;
 }

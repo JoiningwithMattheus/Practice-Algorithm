@@ -99,7 +99,7 @@ int main()
     auto build = [&](int hid, const vector<pair<ll, ll>> &leaves)
     {
         int m = leaves.size();
-        int S;
+        int S = 1;
         while (S < m)
             S <<= 1;
         seg_sz[hid] = S;
