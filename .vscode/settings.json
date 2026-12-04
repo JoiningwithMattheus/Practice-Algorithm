@@ -10,5 +10,7 @@
     "span": "cpp",
     "ranges": "cpp"
   },
-  "python.REPL.enableREPLSmartSend": false
+  "python.REPL.enableREPLSmartSend": false,
+  "plantuml.java": "C:\\Users\\Admin\\jdk21\\jdk-21.0.8+9\\bin\\java.exe",
+  "plantuml.render": "Local"
 }

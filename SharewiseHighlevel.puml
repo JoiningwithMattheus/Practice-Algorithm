@@ -1,0 +1,644 @@
+@startuml ShareWise_High_Level_Design
+
+title ShareWise — High-Level Design & Business Cases
+
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam ArrowColor #555555
+
+skinparam actor {
+    BackgroundColor #F8F8F8
+    BorderColor #444444
+}
+
+skinparam usecase {
+    BackgroundColor #FDFDFD
+    BorderColor #444444
+}
+
+skinparam component {
+    BackgroundColor #F7F9FC
+    BorderColor #444444
+}
+
+skinparam database {
+    BackgroundColor #F5F5F5
+    BorderColor #444444
+}
+
+' =========================================================
+' ACTORS
+' =========================================================
+
+actor "User" as User
+actor "Group Owner" as Owner
+actor "Group Member" as Member
+
+User <|-- Owner
+User <|-- Member
+
+
+' =========================================================
+' SHAREWISE SYSTEM
+' =========================================================
+
+rectangle "ShareWise" {
+
+    ' =====================================================
+    ' USER & MEMBERSHIP
+    ' =====================================================
+
+    package "Identity & User Management" {
+
+        usecase "Register / Login" as UC_Login
+        usecase "Manage Profile" as UC_Profile
+        usecase "View User" as UC_ViewUser
+
+    }
+
+
+    package "Group Management" {
+
+        usecase "Create Group" as UC_CreateGroup
+        usecase "View Group" as UC_ViewGroup
+        usecase "Update Group" as UC_UpdateGroup
+
+        usecase "Invite User" as UC_Invite
+        usecase "Join Group" as UC_Join
+        usecase "Leave Group" as UC_Leave
+        usecase "Remove Member" as UC_Remove
+        usecase "Transfer Ownership" as UC_TransferOwnership
+
+        usecase "Close Group" as UC_CloseGroup
+        usecase "Reopen Group" as UC_ReopenGroup
+
+    }
+
+
+    package "Expense Management" {
+
+        usecase "Create Expense" as UC_CreateExpense
+        usecase "View Expenses" as UC_ViewExpenses
+        usecase "Update Expense" as UC_UpdateExpense
+        usecase "Cancel / Delete Expense" as UC_DeleteExpense
+
+        usecase "Select Payer" as UC_SelectPayer
+        usecase "Define Cost Distribution" as UC_Distribution
+
+        usecase "Equal Split" as UC_EqualSplit
+        usecase "Exact Amount Split" as UC_ExactSplit
+        usecase "Percentage Split" as UC_PercentageSplit
+        usecase "Share-Based Split" as UC_ShareSplit
+
+    }
+
+
+    package "Balance Management" {
+
+        usecase "Calculate Balances" as UC_CalculateBalance
+        usecase "View Personal Balance" as UC_PersonalBalance
+        usecase "View Group Balances" as UC_GroupBalance
+        usecase "Recalculate Balances" as UC_Recalculate
+
+    }
+
+
+    package "Settlement Management" {
+
+        usecase "Record Settlement" as UC_Settlement
+        usecase "View Settlements" as UC_ViewSettlement
+        usecase "Update Settlement" as UC_UpdateSettlement
+        usecase "Cancel Settlement" as UC_CancelSettlement
+
+        usecase "Full Settlement" as UC_FullSettlement
+        usecase "Partial Settlement" as UC_PartialSettlement
+
+    }
+
+
+    package "Notification & History" {
+
+        usecase "Send Notification" as UC_Notification
+        usecase "View Trip History" as UC_History
+        usecase "View Audit History" as UC_Audit
+
+    }
+
+
+    package "Group Lifecycle" {
+
+        usecase "Validate Group Closure" as UC_ValidateClosure
+        usecase "Freeze Financial Data" as UC_Freeze
+        usecase "Freeze Membership Changes" as UC_FreezeMembers
+
+    }
+
+
+    ' =====================================================
+    ' CORE DOMAIN COMPONENTS
+    ' =====================================================
+
+    package "Core Domain" {
+
+        component "User" as C_User
+        component "Group" as C_Group
+        component "Membership" as C_Membership
+        component "Expense" as C_Expense
+        component "Distribution" as C_Distribution
+        component "Balance" as C_Balance
+        component "Settlement" as C_Settlement
+        component "Group Lifecycle" as C_Lifecycle
+        component "Notification" as C_Notification
+
+    }
+
+
+    ' =====================================================
+    ' BUSINESS EVENTS
+    ' =====================================================
+
+    package "Domain Events" {
+
+        component "UserJoinedGroup" as E_UserJoined
+        component "ExpenseCreated" as E_ExpenseCreated
+        component "ExpenseUpdated" as E_ExpenseUpdated
+        component "ExpenseCancelled" as E_ExpenseCancelled
+        component "SettlementRecorded" as E_SettlementRecorded
+        component "GroupClosed" as E_GroupClosed
+
+    }
+
+
+    ' =====================================================
+    ' USE CASE -> CORE DOMAIN
+    ' =====================================================
+
+    UC_Login --> C_User
+    UC_Profile --> C_User
+    UC_ViewUser --> C_User
+
+    UC_CreateGroup --> C_Group
+    UC_ViewGroup --> C_Group
+    UC_UpdateGroup --> C_Group
+
+    UC_Invite --> C_Membership
+    UC_Join --> C_Membership
+    UC_Leave --> C_Membership
+    UC_Remove --> C_Membership
+    UC_TransferOwnership --> C_Membership
+
+    UC_CreateExpense --> C_Expense
+    UC_ViewExpenses --> C_Expense
+    UC_UpdateExpense --> C_Expense
+    UC_DeleteExpense --> C_Expense
+
+    UC_SelectPayer --> C_Expense
+    UC_Distribution --> C_Distribution
+
+    UC_EqualSplit --> C_Distribution
+    UC_ExactSplit --> C_Distribution
+    UC_PercentageSplit --> C_Distribution
+    UC_ShareSplit --> C_Distribution
+
+    UC_CalculateBalance --> C_Balance
+    UC_PersonalBalance --> C_Balance
+    UC_GroupBalance --> C_Balance
+    UC_Recalculate --> C_Balance
+
+    UC_Settlement --> C_Settlement
+    UC_ViewSettlement --> C_Settlement
+    UC_UpdateSettlement --> C_Settlement
+    UC_CancelSettlement --> C_Settlement
+
+    UC_FullSettlement --> C_Settlement
+    UC_PartialSettlement --> C_Settlement
+
+    UC_ValidateClosure --> C_Lifecycle
+    UC_Freeze --> C_Lifecycle
+    UC_FreezeMembers --> C_Lifecycle
+
+    UC_CloseGroup --> C_Lifecycle
+    UC_ReopenGroup --> C_Lifecycle
+
+    UC_Notification --> C_Notification
+    UC_History --> C_Group
+    UC_Audit --> C_Group
+
+
+    ' =====================================================
+    ' DOMAIN RELATIONSHIPS
+    ' =====================================================
+
+    C_User "1" -- "0..*" C_Membership : has
+    C_Group "1" -- "1..*" C_Membership : contains
+    C_Group "1" -- "0..*" C_Expense : records
+    C_Expense "1" -- "1" C_Distribution : has
+    C_Group "1" -- "0..*" C_Settlement : records
+
+    C_Expense --> C_Balance : affects
+    C_Settlement --> C_Balance : affects
+
+    C_Group --> C_Lifecycle : follows
+
+    C_Group ..> C_User : owner
+    C_Expense ..> C_User : payer
+    C_Distribution ..> C_User : participants
+    C_Settlement ..> C_User : payer / receiver
+
+
+    ' =====================================================
+    ' FINANCIAL FLOW
+    ' =====================================================
+
+    C_Expense --> C_Distribution : determine obligations
+    C_Distribution --> C_Balance : calculate debt
+    C_Settlement --> C_Balance : reduce debt
+
+    C_Balance --> C_Notification : balance changes
+    C_Settlement --> C_Notification : settlement confirmation
+
+
+    ' =====================================================
+    ' DOMAIN EVENTS
+    ' =====================================================
+
+    C_Membership --> E_UserJoined
+    C_Expense --> E_ExpenseCreated
+    C_Expense --> E_ExpenseUpdated
+    C_Expense --> E_ExpenseCancelled
+    C_Settlement --> E_SettlementRecorded
+    C_Lifecycle --> E_GroupClosed
+
+    E_UserJoined --> C_Notification
+    E_ExpenseCreated --> C_Balance
+    E_ExpenseCreated --> C_Notification
+    E_ExpenseUpdated --> C_Balance
+    E_ExpenseCancelled --> C_Balance
+    E_SettlementRecorded --> C_Balance
+    E_SettlementRecorded --> C_Notification
+    E_GroupClosed --> C_Notification
+
+}
+
+
+' =========================================================
+' ACTOR INTERACTIONS
+' =========================================================
+
+User --> UC_Login
+User --> UC_Profile
+User --> UC_ViewUser
+
+Owner --> UC_CreateGroup
+Owner --> UC_UpdateGroup
+Owner --> UC_Invite
+Owner --> UC_Remove
+Owner --> UC_TransferOwnership
+Owner --> UC_CloseGroup
+
+Member --> UC_Join
+Member --> UC_Leave
+Member --> UC_ViewGroup
+
+Member --> UC_CreateExpense
+Member --> UC_ViewExpenses
+Member --> UC_UpdateExpense
+Member --> UC_DeleteExpense
+
+Member --> UC_PersonalBalance
+Member --> UC_GroupBalance
+
+Member --> UC_Settlement
+Member --> UC_ViewSettlement
+Member --> UC_UpdateSettlement
+Member --> UC_CancelSettlement
+
+User --> UC_History
+User --> UC_Audit
+
+
+' =========================================================
+' CREATE GROUP
+' =========================================================
+
+note right of UC_CreateGroup
+
+Create Group:
+
+Alice creates
+"Spain Trip"
+
+Result:
+- Group created
+- Alice becomes OWNER
+- Group starts ACTIVE
+- Alice becomes first member
+
+end note
+
+
+' =========================================================
+' MEMBERSHIP CASES
+' =========================================================
+
+note right of C_Membership
+
+Membership cases:
+
+1. User joins group
+2. User is invited
+3. User accepts invitation
+4. User leaves group
+5. Owner removes member
+6. Owner transfers ownership
+7. User tries to join twice
+8. User tries to join nonexistent group
+9. User tries to join CLOSED group
+10. Owner attempts to leave
+
+Recommended rules:
+- No duplicate active membership
+- Only valid group members can participate
+- Owner must transfer ownership before leaving
+- Historical participation remains preserved
+
+end note
+
+
+' =========================================================
+' EXPENSE CASES
+' =========================================================
+
+note right of C_Expense
+
+Expense cases:
+
+1. Create expense
+2. View expense
+3. Update expense
+4. Cancel/delete expense
+
+Every expense has:
+- Amount
+- Description
+- Date
+- Exactly one payer
+- One cost distribution
+
+Validation:
+- Amount > 0
+- Payer must be a member
+- Participants must be members
+- Distribution must be valid
+- Sum(distribution) = expense amount
+- CLOSED group rejects new expense
+
+end note
+
+
+' =========================================================
+' DISTRIBUTION CASES
+' =========================================================
+
+note right of C_Distribution
+
+Supported distribution strategies:
+
+Equal:
+    €120 / 4
+
+Exact:
+    Alice €20
+    Bob €40
+    Carol €30
+    David €30
+
+Percentage:
+    Alice 20%
+    Bob 30%
+    Carol 25%
+    David 25%
+
+Shares:
+    Alice 1
+    Bob 2
+    Carol 1
+    David 2
+
+Invariant:
+
+sum(distribution) = expense amount
+
+Handle monetary rounding explicitly.
+
+end note
+
+
+' =========================================================
+' BALANCE CASES
+' =========================================================
+
+note right of C_Balance
+
+Balance is derived from:
+
+Expenses
+    +
+Settlements
+    ↓
+Current Balances
+
+Example:
+
+Alice  +€80
+Bob    -€20
+Carol  -€30
+David  -€30
+
+Meaning:
+
+Alice should receive €80
+Bob owes €20
+Carol owes €30
+David owes €30
+
+Do NOT treat manually edited
+balances as the primary source of truth.
+
+end note
+
+
+' =========================================================
+' SETTLEMENT CASES
+' =========================================================
+
+note right of C_Settlement
+
+Settlement cases:
+
+1. Full settlement
+2. Partial settlement
+3. View settlement
+4. Update settlement
+5. Cancel settlement
+
+Example:
+
+Bob owes Alice €50
+Bob pays Alice €20
+
+Remaining:
+Bob owes €30
+
+Recommended validation:
+- Both parties are group members
+- Amount > 0
+- Settlement cannot exceed allowed debt
+- Settlement must belong to ACTIVE group
+
+end note
+
+
+' =========================================================
+' GROUP LIFECYCLE
+' =========================================================
+
+note right of C_Lifecycle
+
+Lifecycle:
+
+CREATED
+   |
+   v
+ACTIVE
+   |
+   | Close request
+   v
+VALIDATING
+   |
+   +---------------------------+
+   |                           |
+   | invalid                   | valid
+   v                           v
+REJECTED                    CLOSED
+
+Closure checks may include:
+- No unresolved balances
+- No pending operations
+- No invalid transactions
+
+After CLOSED:
+- No new expenses
+- No new settlements
+- No new members
+- No membership changes
+- Historical data remains viewable
+- Historical financial state is frozen
+
+end note
+
+
+' =========================================================
+' TRIP EXAMPLE
+' =========================================================
+
+note bottom
+
+Trip Example
+============
+
+Alice creates the group.
+
+Alice
+Bob
+Carol
+David
+    |
+    v
+all become ACTIVE members.
+
+During the trip:
+    |
+    +--> Alice pays Hotel
+    +--> Bob pays Restaurant
+    +--> Carol pays Taxi
+    +--> David pays Tickets
+    |
+    v
+Each expense defines:
+    payer + amount + distribution
+    |
+    v
+Balances are calculated.
+    |
+    v
+Members record settlements.
+    |
+    v
+All balances reach zero.
+    |
+    v
+Alice closes the group.
+    |
+    v
+Group becomes CLOSED
+and serves as historical trip record.
+
+end note
+
+
+' =========================================================
+' IMPORTANT INVARIANTS
+' =========================================================
+
+legend right
+
+== ShareWise Core Rules ==
+
+1. Every group has exactly one owner.
+
+2. A user cannot have duplicate ACTIVE membership.
+
+3. Only members can participate in group transactions.
+
+4. Every expense has exactly one payer.
+
+5. Payer must belong to the group.
+
+6. Distribution participants must belong to the group.
+
+7. sum(distribution) = expense amount.
+
+8. Expense amount must be positive.
+
+9. Balances are derived from
+   expenses and settlements.
+
+10. Settlement amount must be positive.
+
+11. Settlement rules must prevent
+    invalid or excessive payments.
+
+12. CLOSED groups are immutable
+    from a business-transaction perspective.
+
+13. Historical expenses and settlements
+    remain available after closure.
+
+14. Membership changes must not destroy
+    historical financial information.
+
+endlegend
+
+
+' =========================================================
+' STEREOTYPES
+' =========================================================
+
+hide stereotype
+
+@enduml

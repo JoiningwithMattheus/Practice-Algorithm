@@ -1,0 +1,136 @@
+@startuml
+
+skinparam componentStyle rectangle
+
+' =========================================================
+' CLIENT
+' =========================================================
+
+package "Client" {
+
+    component "Mobile UI" as UI
+
+    component "Download Manager" as DM
+
+    component "Video Player" as PLAYER
+
+    interface "Download Control" as I_DOWNLOAD
+
+    interface "Offline Playback" as I_PLAYBACK
+
+    interface "Local Storage" as I_STORAGE
+}
+
+
+' =========================================================
+' APPLICATION SERVER
+' =========================================================
+
+package "Application Server" {
+
+    component "Download Management" as DOWNLOAD
+
+    interface "Download Management" as I_MANAGEMENT
+}
+
+
+' =========================================================
+' MEDIA SERVER / CDN
+' =========================================================
+
+package "Media Server + CDN" {
+
+    interface "Media Access" as I_MEDIA
+}
+
+
+' =========================================================
+' INTERFACE CONNECTIONS
+' =========================================================
+
+UI --> I_DOWNLOAD
+I_DOWNLOAD --> DM
+
+UI --> I_PLAYBACK
+I_PLAYBACK --> PLAYER
+
+DM --> I_STORAGE
+I_STORAGE --> DM
+
+PLAYER --> I_STORAGE
+I_STORAGE --> PLAYER
+
+DM --> I_MANAGEMENT
+I_MANAGEMENT --> DOWNLOAD
+
+DM --> I_MEDIA
+I_MEDIA --> DM
+
+PLAYER --> I_MEDIA
+I_MEDIA --> PLAYER
+
+
+' =========================================================
+' INTERFACE OPERATIONS
+' =========================================================
+
+note right of I_MANAGEMENT
+
+Operations:
++ requestDownload(movieId)
++ checkDownloadPermission(movieId)
++ getDownloadInformation(movieId)
++ removeDownload(movieId)
+
+end note
+
+
+note right of I_DOWNLOAD
+
+Operations:
++ startDownload(movieId)
++ pauseDownload(movieId)
++ resumeDownload(movieId)
++ cancelDownload(movieId)
++ getDownloadStatus(movieId)
+
+end note
+
+
+note right of I_STORAGE
+
+Operations:
++ storeMovie(movieId, data)
++ loadMovie(movieId)
++ deleteMovie(movieId)
++ storeMetadata(movieId, metadata)
++ getMetadata(movieId)
+
+end note
+
+
+note right of I_PLAYBACK
+
+Operations:
++ playOffline(movieId)
++ pause()
++ resume()
++ seek(position)
++ stop()
+
+end note
+
+
+note right of I_MEDIA
+
+Existing media services:
++ requestStream(movieId)
++ getMediaSegments(movieId)
+
+Used for:
+- online streaming
+- movie downloading
+
+end note
+
+@enduml
